@@ -14,7 +14,7 @@ struct list
 typedef struct list list;
 static const int values[] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
 static const size_t len = sizeof(values) / sizeof(*values);
-list node_new()
+static const list node_new()
 {
     struct list_item* item_head =
         malloc(sizeof(struct list_item));
@@ -33,7 +33,7 @@ list node_new()
     item_head->next = NULL;
     return l_head;
 }
-void node_debug(list* l)
+static void node_debug(list* l)
 {
     struct list_item* ptr = l->head;
     while (ptr)
@@ -43,8 +43,8 @@ void node_debug(list* l)
         ptr = ptr->next;
     }
 }
-// 假设存在 target节点
-void node_remove(list* l, struct list_item* target)
+// Assumes target is a valid node in the list
+static void node_remove_1(list* l, struct list_item* target)
 {
     struct list_item** iter = &l->head;
     while (*iter != target)
@@ -52,26 +52,39 @@ void node_remove(list* l, struct list_item* target)
         iter = &(*iter)->next;
     }
     *iter = target->next;
-    free(target);
 }
-// 假设value是唯一的
-void node_remove_of_value(list* l, int value)
+static void node_remove_2(list* l, struct list_item* target)
 {
-    struct list_item** iter = &l->head;
-    while ((*iter)->value != value)
+    struct list_item* prev = NULL;
+    struct list_item* cur = l->head;
+    while (cur != target)
     {
-        iter = &(*iter)->next;
+        prev = cur;
+        cur = cur->next;
     }
-    struct list_item* tmp = *iter;
-    *iter = (*iter)->next;
-    free(tmp);
+    if (prev == NULL)
+        l->head = cur->next;
+    else
+        prev->next = cur->next;
 }
-int main()
+void test01()
 {
     list l = node_new();
     node_debug(&l);
     printf("--------------------------------------\n");
-    node_remove_of_value(&l, 5);
+    node_remove_2(&l, l.head);
     node_debug(&l);
+}
+void test02()
+{
+    list l = node_new();
+    node_debug(&l);
+    printf("--------------------------------------\n");
+    node_remove_1(&l, l.head);
+    node_debug(&l);
+}
+int main()
+{
+
     return 0;
 }
